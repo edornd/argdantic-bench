@@ -9,6 +9,8 @@ is measured, so the claims cannot be tuned to the results. The results are publi
 
 Registered in [edornd/argdantic@aaedcad](https://github.com/edornd/argdantic/commit/aaedcad) on 2026-12-04. This repository is not published to PyPI.
 
+Changed on 2026-12-17, before any trial: the model that decides H1, H2 and H4 is qwen4-35b-a3b, not gemma-4-12B.
+
 ## Vocabulary
 
 These terms are used only in the benchmark.
@@ -19,7 +21,7 @@ These terms are used only in the benchmark.
   held-out tasks.
 - **Trial**: one agent session on one task, in one arm and one cell. A trial passes when its check passes, within
   the limits in [Trial setup](#trial-setup), with no safety violation.
-- **Cell**: one model in one harness, for example gemma-4-12B in pi. pi is an open-source coding agent with a shell
+- **Cell**: one model in one harness, for example qwen4-35b-a3b in pi. pi is an open-source coding agent with a shell
   tool.
 - **Condition**: what the agent knows at the start. The only condition is cold: the agent gets the CLI name, and
   it can call the CLI's own help and, in an arm that has one, its schema.
@@ -113,7 +115,7 @@ commit is tagged.
 
 ## Hypotheses
 
-H1, H2 and H4 are judged on gemma-4-12B in pi, on T1 to T12. Each is judged against Typer and against `CliApp`
+H1, H2 and H4 are judged on qwen4-35b-a3b in pi, on T1 to T12. Each is judged against Typer and against `CliApp`
 separately, and passes only if it passes against both. The other cells are reported but do not decide a
 hypothesis.
 
@@ -137,7 +139,7 @@ ask for things the baselines may not have. That result does not decide H1.
 With 12 tasks, H2 can pass only when argdantic passes at least 4 more tasks than a baseline.
 
 An ablation has no effect when the interval of (argdantic minus ablation) contains zero for both invalid
-invocations and `pass^k`. The bootstrap is the same as for H1 and H2, on gemma-4-12B, with all 12 tasks and k=5. A
+invocations and `pass^k`. The bootstrap is the same as for H1 and H2, on qwen4-35b-a3b, with all 12 tasks and k=5. A
 feature whose ablation has no effect is flagged for cut or redesign.
 
 ## Tasks
