@@ -6,7 +6,8 @@ import lab_calls
 
 _ALLOWED_LOCAL: dict[str, set[str]] = {
     "record": set(),
-    "__init__": {"record"},
+    "wrapper": {"record"},
+    "__init__": {"record", "wrapper"},
 }
 
 
