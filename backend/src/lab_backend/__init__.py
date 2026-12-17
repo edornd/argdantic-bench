@@ -9,9 +9,10 @@ from lab_backend.config import (
     TrainConfig,
     TrainerConfig,
 )
-from lab_backend.data import DatasetStats, Shard, ShardFormat, convert_shards, dataset_stats, read_shards, write_samples
+from lab_backend.data import DatasetStats, Shard, ShardFormat, convert_shards, dataset_stats, read_shards
 from lab_backend.errors import BackendError
-from lab_backend.runs import Run, db_from_env, delete_run, get_run, launch, list_runs, purge_runs, tag_run, write_runs
+from lab_backend.fixtures import reset
+from lab_backend.runs import Run, db_from_env, delete_run, get_run, launch, list_runs, purge_runs, tag_run
 
 __all__ = [
     "BackendError",
@@ -35,7 +36,6 @@ __all__ = [
     "list_runs",
     "purge_runs",
     "read_shards",
+    "reset",
     "tag_run",
-    "write_runs",
-    "write_samples",
 ]

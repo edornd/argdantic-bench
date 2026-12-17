@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from lab_backend import BackendError, ShardFormat, convert_shards, dataset_stats, read_shards, write_samples
+from lab_backend import BackendError, ShardFormat, convert_shards, dataset_stats, read_shards
+from lab_backend.data import write_samples
 
 
 def _samples(count: int, label: str = "cat") -> list[dict[str, object]]:

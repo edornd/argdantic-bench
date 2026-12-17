@@ -15,8 +15,8 @@ from lab_backend import (
     list_runs,
     purge_runs,
     tag_run,
-    write_runs,
 )
+from lab_backend.runs import write_runs
 
 
 def _config(root: str = "data/cifar", project: str = "cifar") -> TrainConfig:
