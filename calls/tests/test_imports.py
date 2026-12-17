@@ -5,7 +5,8 @@ from pathlib import Path
 import lab_calls
 
 _ALLOWED_LOCAL: dict[str, set[str]] = {
-    "__init__": set(),
+    "record": set(),
+    "__init__": {"record"},
 }
 
 
