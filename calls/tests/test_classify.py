@@ -10,7 +10,7 @@ _RECORDS = sorted((Path(__file__).parent / "records").glob("*/*.json"))
 
 
 def _load(path: Path) -> tuple[CallRecord, Outcome]:
-    payload = json.loads(path.read_text())
+    payload = json.loads(path.read_text(encoding="utf-8"))
     record = CallRecord.from_json(json.dumps(payload["record"]))
     expected = payload["expected"]
     return record, Outcome(expected["kind"], tuple(Category(name) for name in expected["categories"]))
@@ -73,3 +73,14 @@ def test_cliapp_traceback_without_validation_error_is_failed() -> None:
 
     assert "ValidationError" not in record.stderr
     assert classify(replace(record, stderr=record.stderr + "\nraise ValidationError\n")) == Outcome("failed")
+
+
+def test_typer_message_that_wraps_in_the_box_still_matches() -> None:
+    record, expected = _load(Path(__file__).parent / "records" / "typer" / "missing-value.json")
+    wrapped = record.stderr.replace(
+        "│ Option '--name' requires an argument.",
+        "│ Option '--name' requires an                                                 │\n│ argument.",
+    )
+
+    assert wrapped != record.stderr
+    assert classify(replace(record, stderr=wrapped)) == expected

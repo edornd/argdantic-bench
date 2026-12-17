@@ -17,7 +17,9 @@ def _imported(path: Path) -> set[str]:
     for node in ast.walk(ast.parse(path.read_text())):
         if isinstance(node, ast.Import):
             names.update(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+        elif isinstance(node, ast.ImportFrom) and node.level > 0:
+            names.add("lab_calls." + (node.module or "."))
+        elif isinstance(node, ast.ImportFrom) and node.module:
             names.add(node.module)
     return names
 

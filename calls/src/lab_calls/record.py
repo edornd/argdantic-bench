@@ -27,8 +27,12 @@ class CallRecord:
     signal: int | None
 
     def to_json(self) -> str:
-        """One JSON line, without the newline."""
-        return json.dumps(asdict(self), ensure_ascii=False)
+        """
+        One JSON line, without the newline.
+
+        The line is ASCII, so argv or a cwd with bytes that are not UTF-8 (lone surrogates) round-trips.
+        """
+        return json.dumps(asdict(self))
 
     @classmethod
     def from_json(cls, line: str) -> "CallRecord":
@@ -52,4 +56,8 @@ def append_record(log: Path, record: CallRecord) -> None:
 def read_records(log: Path) -> list[CallRecord]:
     """Read all the records of the log, in file order."""
     with log.open(encoding="utf-8") as file:
-        return [CallRecord.from_json(line) for line in file if line.strip()]
+        fcntl.flock(file, fcntl.LOCK_SH)
+        try:
+            return [CallRecord.from_json(line) for line in file if line.strip()]
+        finally:
+            fcntl.flock(file, fcntl.LOCK_UN)

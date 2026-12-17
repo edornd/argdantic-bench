@@ -1,3 +1,4 @@
+import multiprocessing
 from dataclasses import replace
 from pathlib import Path
 
@@ -52,3 +53,17 @@ def test_non_ascii_output_survives(tmp_path: Path) -> None:
     append_record(log, record)
 
     assert read_records(log) == [record]
+
+
+def test_concurrent_appends_write_whole_lines(tmp_path: Path) -> None:
+    log = tmp_path / "calls.jsonl"
+    sizes = [100_000, 200_000, 300_000] * 4
+    context = multiprocessing.get_context("spawn")
+    workers = [context.Process(target=append_record, args=(log, replace(_RECORD, stdout="x" * size))) for size in sizes]
+
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join(timeout=60)
+
+    assert sorted(len(record.stdout) for record in read_records(log)) == sorted(sizes)

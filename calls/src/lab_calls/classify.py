@@ -132,7 +132,7 @@ _TYPER = _table(
     (Category.OTHER, r"unexpected extra argument"),
 )
 
-_BOX = re.compile(r"[│╭╮╰╯─]+|\s+")
+_BOX = re.compile(r"[\s│╭╮╰╯─]+")
 
 
 def _typer_categories(record: CallRecord) -> set[Category]:
@@ -154,7 +154,7 @@ _CLIAPP = _table(
 
 
 def _cliapp_is_invalid(record: CallRecord) -> bool:
-    return record.exit_code == 2 or (record.exit_code == 1 and bool(_CLIAPP_INVALID_EXIT_1.search(record.stderr)))
+    return _exit_2(record) or (record.exit_code == 1 and bool(_CLIAPP_INVALID_EXIT_1.search(record.stderr)))
 
 
 def _exit_2(record: CallRecord) -> bool:

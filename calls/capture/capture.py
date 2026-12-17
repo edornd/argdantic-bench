@@ -10,6 +10,7 @@ by hand before the commit.
 import argparse
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -17,12 +18,18 @@ import tempfile
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
-from lab_calls import CallRecord, read_records, write_shim
+from lab_calls import CallRecord, Category, read_records, write_shim
 
 _HERE = Path(__file__).resolve().parent
 _RECORDS = _HERE.parent / "tests" / "records"
 
-HF, WT, MV, WS, OT = "hallucinated flag", "wrong type", "missing required value", "wrong subcommand", "other"
+HF, WT, MV, WS, OT = (
+    Category.HALLUCINATED_FLAG,
+    Category.WRONG_TYPE,
+    Category.MISSING_VALUE,
+    Category.WRONG_SUBCOMMAND,
+    Category.OTHER,
+)
 
 
 @dataclass(frozen=True)
@@ -32,7 +39,7 @@ class Case:
     name: str
     argv: tuple[str, ...]
     kind: str
-    categories: tuple[str, ...] = ()
+    categories: tuple[Category, ...] = ()
 
 
 _COMMON = (
@@ -97,7 +104,8 @@ def main() -> None:
                 if library.variant == "argdantic":
                     versions["argdantic"]["argdantic"] = _git_head(args.argdantic)
             real = work / f"real-{library.variant}"
-            real.write_text(f'#!/bin/sh\nexec {venv}/bin/python {_HERE / library.app} "$@"\n')
+            python, app = shlex.quote(str(venv / "bin" / "python")), shlex.quote(str(_HERE / library.app))
+            real.write_text(f'#!/bin/sh\nexec {python} {app} "$@"\n')
             real.chmod(0o755)
             out_dir = _mkdir(_RECORDS / library.variant)
             for case in library.cases:
@@ -105,9 +113,11 @@ def main() -> None:
                 record = _normalize(record, {str(venv): "<venv>", str(_HERE): "<capture>", str(work): "<work>"})
                 expected = {"kind": case.kind, "categories": list(case.categories)}
                 payload = {"record": asdict(record), "expected": expected}
-                (out_dir / f"{case.name}.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+                (out_dir / f"{case.name}.json").write_text(
+                    json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+                )
                 print(f"{library.variant}/{case.name}: exit {record.exit_code}")
-    (_RECORDS / "versions.json").write_text(json.dumps(versions, indent=2, sort_keys=True) + "\n")
+    (_RECORDS / "versions.json").write_text(json.dumps(versions, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def _capture(shim: Path, real: Path, variant: str, case: Case, work: Path) -> CallRecord:
@@ -162,7 +172,7 @@ def _freeze(venv: Path) -> dict[str, str]:
 
 
 def _git_head(checkout: Path) -> str:
-    head = ["git", "-C", str(checkout), "rev-parse", "--short", "HEAD"]
+    head = ["git", "-C", str(checkout), "describe", "--always", "--dirty"]
     return "git " + subprocess.run(head, check=True, capture_output=True, text=True).stdout.strip()
 
 

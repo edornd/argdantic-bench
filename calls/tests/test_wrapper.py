@@ -1,4 +1,5 @@
 import os
+import shlex
 import signal
 import subprocess
 import sys
@@ -26,7 +27,7 @@ def log(tmp_path: Path) -> Path:
 @pytest.fixture
 def env(tmp_path: Path, log: Path) -> dict[str, str]:
     real = tmp_path / "real-lab"
-    real.write_text(f'#!/bin/sh\nexec {sys.executable} {_FAKE_CLI} "$@"\n')
+    real.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(_FAKE_CLI))} "$@"\n')
     real.chmod(0o755)
     return {
         **os.environ,
@@ -89,24 +90,56 @@ def test_missing_env_var_runs_nothing(shim: Path, env: dict[str, str], log: Path
     assert not log.exists()
 
 
-def test_sigterm_is_forwarded_and_recorded(shim: Path, env: dict[str, str], log: Path) -> None:
+@pytest.mark.parametrize("signum", [signal.SIGTERM, signal.SIGINT, signal.SIGHUP])
+def test_signal_is_forwarded_and_recorded(shim: Path, env: dict[str, str], log: Path, signum: signal.Signals) -> None:
     process = _start(shim, env, "out:started", "sleep:30", "out:never")
     assert process.stdout is not None
     process.stdout.readline()
 
-    process.send_signal(signal.SIGTERM)
+    process.send_signal(signum)
     stdout, _ = process.communicate(timeout=10)
 
-    assert process.returncode == 143
+    assert process.returncode == 128 + signum
     assert stdout == ""
     (record,) = read_records(log)
-    assert (record.signal, record.exit_code, record.stdout) == (signal.SIGTERM, 143, "started\n")
+    assert (record.signal, record.exit_code, record.stdout) == (signum, 128 + signum, "started\n")
+
+
+def test_child_killed_by_its_own_signal_has_no_signal_in_the_record(shim: Path, env: dict[str, str], log: Path) -> None:
+    result = subprocess.run([str(shim), "kill:SIGTERM"], env=env, capture_output=True)
+
+    (record,) = read_records(log)
+    assert (result.returncode, record.exit_code, record.signal) == (143, 143, None)
+
+
+def test_real_cli_that_cannot_run_gives_127(shim: Path, env: dict[str, str], log: Path, tmp_path: Path) -> None:
+    env["LAB_REAL_CLI"] = str(tmp_path / "missing")
+
+    result = subprocess.run([str(shim), "out:x"], env=env, text=True, capture_output=True)
+
+    assert result.returncode == 127
+    assert result.stderr.startswith("lab call logger: cannot run ")
+    assert not log.exists()
+
+
+def test_bytes_that_are_not_utf8_keep_the_record(shim: Path, env: dict[str, str], log: Path) -> None:
+    argv = [str(shim), "bytes:ff0a", os.fsdecode(b"name-\xff")]
+
+    result = subprocess.run(argv, env=env, capture_output=True)
+
+    assert (result.returncode, result.stdout) == (0, b"\xff\n")
+    (record,) = read_records(log)
+    assert record.stdout == "\ufffd\n"
+    assert record.argv[-1] == os.fsdecode(b"name-\xff")
 
 
 def test_concurrent_calls_write_whole_lines(shim: Path, env: dict[str, str], log: Path) -> None:
-    processes = [_start(shim, env, f"big:{size}") for size in (300_000, 200_000)]
+    # Both stdouts go to /dev/null, so neither wrapper waits for a reader and the two appends can overlap.
+    processes = [
+        subprocess.Popen([str(shim), f"big:{size}"], env=env, stdout=subprocess.DEVNULL) for size in (300_000, 200_000)
+    ]
     for process in processes:
-        process.communicate(timeout=30)
+        process.wait(timeout=30)
 
     sizes = sorted(len(record.stdout) for record in read_records(log))
 
