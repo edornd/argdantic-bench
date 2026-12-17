@@ -1,4 +1,4 @@
-"""Shared backend of the `lab` CLI arms."""
+"""Shared backend of the `lab` CLI variants."""
 
 from lab_backend.config import (
     DataConfig,

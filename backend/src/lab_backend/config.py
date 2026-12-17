@@ -61,7 +61,7 @@ class TrainerConfig(Section):
 
 
 class TrackerConfig(Section):
-    """The experiment tracker. Each arm reads the token from `LAB_TRACKER_TOKEN`."""
+    """The experiment tracker. Each variant reads the token from `LAB_TRACKER_TOKEN`."""
 
     token: SecretStr
 

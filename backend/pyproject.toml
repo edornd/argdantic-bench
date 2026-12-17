@@ -1,7 +1,7 @@
 [project]
 name = "lab-backend"
 version = "0.0.0"
-description = "Shared backend of the lab CLI arms."
+description = "Shared backend of the lab CLI variants."
 requires-python = ">=3.11"
 dependencies = ["pydantic>=2"]
 
