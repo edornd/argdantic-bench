@@ -1,0 +1,21 @@
+{
+  "record": {
+    "run_id": "help",
+    "variant": "typer",
+    "argv": [
+      "run",
+      "--help"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 0,
+    "stdout": "                                                                                \n Usage: typer_app.py run [OPTIONS]                                              \n                                                                                \n Run the toy.                                                                   \n                                                                                \n╭─ Options ────────────────────────────────────────────────────────────────────╮\n│ *  --name         <str>   [required]                                         │\n│    --count        <int>   [default: 1]                                       │\n│    --mode         <a|b>   [default: a]                                       │\n│    --help         <bool>  Show this message and exit.                        │\n╰──────────────────────────────────────────────────────────────────────────────╯\n\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "help",
+    "categories": []
+  }
+}

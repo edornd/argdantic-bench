@@ -1,0 +1,25 @@
+{
+  "record": {
+    "run_id": "missing-required-json",
+    "variant": "argdantic",
+    "argv": [
+      "--json",
+      "run",
+      "--count",
+      "2"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "{\"code\": \"VALIDATION_ERROR\", \"message\": \"invalid input\", \"retryable\": false, \"field_errors\": [{\"path\": \"name\", \"code\": \"missing\", \"message\": \"Field required\"}]}\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "missing required value"
+    ]
+  }
+}

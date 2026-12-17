@@ -1,0 +1,24 @@
+{
+  "record": {
+    "run_id": "missing-required",
+    "variant": "typer",
+    "argv": [
+      "run",
+      "--count",
+      "2"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "Usage: typer_app.py run [OPTIONS]\nTry 'typer_app.py run --help' for help.\n╭─ Error ──────────────────────────────────────────────────────────────────────╮\n│ Missing option '--name'.                                                     │\n╰──────────────────────────────────────────────────────────────────────────────╯\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "missing required value"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "record": {
+    "run_id": "help",
+    "variant": "cliapp",
+    "argv": [
+      "run",
+      "--help"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 0,
+    "stdout": "usage: toy run [-h] [--name str] [--count int] [--mode {a,b}]\n\nRun the toy.\n\noptions:\n  -h, --help    show this help message and exit\n  --name str    (required)\n  --count int   (default: 1)\n  --mode {a,b}  (default: a)\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "help",
+    "categories": []
+  }
+}

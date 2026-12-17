@@ -1,0 +1,20 @@
+{
+  "record": {
+    "run_id": "failed",
+    "variant": "argdantic",
+    "argv": [
+      "other"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Error (TOY_FAILED): the toy failed\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "failed",
+    "categories": []
+  }
+}

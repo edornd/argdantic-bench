@@ -1,0 +1,25 @@
+{
+  "record": {
+    "run_id": "extra-positional",
+    "variant": "cliapp",
+    "argv": [
+      "run",
+      "--name",
+      "x",
+      "extra"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "usage: toy [-h] {run,other} ...\ntoy: error: unrecognized arguments: extra\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "other"
+    ]
+  }
+}

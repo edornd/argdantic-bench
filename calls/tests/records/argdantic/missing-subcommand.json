@@ -1,0 +1,20 @@
+{
+  "record": {
+    "run_id": "missing-subcommand",
+    "variant": "argdantic",
+    "argv": [],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "Error (COMMAND_NOT_FOUND): a command is required in 'toy'\n  command: a command is required\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "wrong subcommand"
+    ]
+  }
+}

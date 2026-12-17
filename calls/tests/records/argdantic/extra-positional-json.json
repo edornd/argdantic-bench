@@ -1,0 +1,26 @@
+{
+  "record": {
+    "run_id": "extra-positional-json",
+    "variant": "argdantic",
+    "argv": [
+      "--json",
+      "run",
+      "--name",
+      "x",
+      "extra"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "{\"code\": \"VALIDATION_ERROR\", \"message\": \"invalid input\", \"retryable\": false, \"field_errors\": [{\"code\": \"unexpected_argument\", \"message\": \"unexpected argument extra\", \"received\": \"extra\", \"source\": \"positional\"}]}\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "other"
+    ]
+  }
+}

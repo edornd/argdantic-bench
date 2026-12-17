@@ -38,3 +38,7 @@ known-first-party = ["lab_backend", "lab_calls"]
 [tool.pytest.ini_options]
 testpaths = ["backend/tests", "calls/tests"]
 addopts = ["--import-mode=importlib"]
+
+[tool.ty.src]
+# The toy apps import typer, pydantic-settings and argdantic, which only the capture venvs have.
+exclude = ["calls/capture/*_app.py"]

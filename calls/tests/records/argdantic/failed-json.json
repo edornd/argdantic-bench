@@ -1,0 +1,21 @@
+{
+  "record": {
+    "run_id": "failed-json",
+    "variant": "argdantic",
+    "argv": [
+      "--json",
+      "other"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 1,
+    "stdout": "{\"code\": \"TOY_FAILED\", \"message\": \"the toy failed\", \"retryable\": false}\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "failed",
+    "categories": []
+  }
+}

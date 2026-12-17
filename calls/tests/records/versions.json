@@ -1,0 +1,38 @@
+{
+  "argdantic": {
+    "annotated-types": "0.8.0",
+    "argdantic": "git 4d25e5f",
+    "pydantic": "2.14.4",
+    "pydantic-core": "2.50.5",
+    "pydantic-settings": "2.16.4",
+    "python": "3.11.14",
+    "python-dotenv": "1.2.4",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.5"
+  },
+  "cliapp": {
+    "annotated-types": "0.8.0",
+    "pydantic": "2.14.4",
+    "pydantic-core": "2.50.5",
+    "pydantic-settings": "2.16.4",
+    "python": "3.11.14",
+    "python-dotenv": "1.2.4",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.5"
+  },
+  "typer": {
+    "annotated-doc": "0.0.7",
+    "annotated-types": "0.8.0",
+    "markdown-it-py": "4.4.0",
+    "mdurl": "0.1.2",
+    "pydantic": "2.14.4",
+    "pydantic-core": "2.50.5",
+    "pygments": "2.21.0",
+    "python": "3.11.14",
+    "rich": "15.0.0",
+    "shellingham": "1.5.4",
+    "typer": "0.29.4",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.5"
+  }
+}

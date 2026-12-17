@@ -1,0 +1,25 @@
+{
+  "record": {
+    "run_id": "wrong-subcommand-json",
+    "variant": "argdantic",
+    "argv": [
+      "--json",
+      "walk",
+      "--name",
+      "x"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "{\"code\": \"COMMAND_NOT_FOUND\", \"message\": \"unknown command 'walk' in 'toy'\", \"retryable\": false, \"field_errors\": [{\"path\": \"command\", \"code\": \"unknown_command\", \"message\": \"unknown command walk\", \"received\": \"walk\", \"allowed\": [\"run\", \"other\"], \"source\": \"positional\"}]}\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "wrong subcommand"
+    ]
+  }
+}

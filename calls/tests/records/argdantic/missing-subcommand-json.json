@@ -1,0 +1,22 @@
+{
+  "record": {
+    "run_id": "missing-subcommand-json",
+    "variant": "argdantic",
+    "argv": [
+      "--json"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "{\"code\": \"COMMAND_NOT_FOUND\", \"message\": \"a command is required in 'toy'\", \"retryable\": false, \"field_errors\": [{\"path\": \"command\", \"code\": \"missing\", \"message\": \"a command is required\", \"allowed\": [\"run\", \"other\"]}]}\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "wrong subcommand"
+    ]
+  }
+}

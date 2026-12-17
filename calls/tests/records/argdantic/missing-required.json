@@ -1,0 +1,24 @@
+{
+  "record": {
+    "run_id": "missing-required",
+    "variant": "argdantic",
+    "argv": [
+      "run",
+      "--count",
+      "2"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "Error (VALIDATION_ERROR): invalid input\n  name: Field required\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "missing required value"
+    ]
+  }
+}

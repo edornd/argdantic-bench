@@ -1,0 +1,26 @@
+{
+  "record": {
+    "run_id": "hallucinated-flag",
+    "variant": "typer",
+    "argv": [
+      "run",
+      "--name",
+      "x",
+      "--colour",
+      "red"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "Usage: typer_app.py run [OPTIONS]\nTry 'typer_app.py run --help' for help.\n╭─ Error ──────────────────────────────────────────────────────────────────────╮\n│ No such option: --colour (Possible options: --count)                         │\n╰──────────────────────────────────────────────────────────────────────────────╯\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "hallucinated flag"
+    ]
+  }
+}

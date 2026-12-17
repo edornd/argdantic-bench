@@ -1,0 +1,28 @@
+{
+  "record": {
+    "run_id": "three-problems",
+    "variant": "argdantic",
+    "argv": [
+      "run",
+      "--count",
+      "many",
+      "--colour",
+      "red"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "Error (VALIDATION_ERROR): invalid input\n  colour: unknown flag --colour (got \"--colour\", from flag)\n  name: Field required\n  count: Input should be a valid integer, unable to parse string as an integer (got \"many\", from flag)\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "hallucinated flag",
+      "missing required value",
+      "wrong type"
+    ]
+  }
+}

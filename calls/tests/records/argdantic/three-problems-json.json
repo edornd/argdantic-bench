@@ -1,0 +1,29 @@
+{
+  "record": {
+    "run_id": "three-problems-json",
+    "variant": "argdantic",
+    "argv": [
+      "--json",
+      "run",
+      "--count",
+      "many",
+      "--colour",
+      "red"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "{\"code\": \"VALIDATION_ERROR\", \"message\": \"invalid input\", \"retryable\": false, \"field_errors\": [{\"path\": \"colour\", \"code\": \"unknown_flag\", \"message\": \"unknown flag --colour\", \"received\": \"--colour\", \"allowed\": [\"--name\", \"--count\", \"--mode\"], \"source\": \"flag\"}, {\"path\": \"name\", \"code\": \"missing\", \"message\": \"Field required\"}, {\"path\": \"count\", \"code\": \"int_parsing\", \"message\": \"Input should be a valid integer, unable to parse string as an integer\", \"received\": \"many\", \"source\": \"flag\"}]}\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "hallucinated flag",
+      "missing required value",
+      "wrong type"
+    ]
+  }
+}

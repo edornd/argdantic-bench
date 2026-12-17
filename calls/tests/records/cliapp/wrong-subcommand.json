@@ -1,0 +1,24 @@
+{
+  "record": {
+    "run_id": "wrong-subcommand",
+    "variant": "cliapp",
+    "argv": [
+      "walk",
+      "--name",
+      "x"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "usage: toy [-h] {run,other} ...\ntoy: error: argument {run,other}: invalid choice: 'walk' (choose from 'run', 'other')\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "wrong subcommand"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "record": {
+    "run_id": "missing-subcommand",
+    "variant": "cliapp",
+    "argv": [],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Error: CLI subcommand is required {run, other}\nusage: toy [-h] {run,other} ...\n\nThe toy CLI.\n\noptions:\n  -h, --help   show this help message and exit\n\nsubcommands:\n  {run,other}\n    run\n    other\n\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "wrong subcommand"
+    ]
+  }
+}
