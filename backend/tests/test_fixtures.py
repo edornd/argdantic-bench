@@ -1,3 +1,4 @@
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -35,6 +36,18 @@ def test_reset_refuses_a_directory_it_did_not_write(db: Path, workdir: Path) -> 
     assert (workdir / "notes.txt").exists()
 
 
+def test_reset_refuses_a_file_as_workdir(db: Path, tmp_path: Path) -> None:
+    (tmp_path / "file").write_text("x")
+
+    with pytest.raises(BackendError, match="is a file"):
+        reset(db, tmp_path / "file")
+
+
+def test_reset_fails_cleanly_when_the_database_directory_is_missing(tmp_path: Path) -> None:
+    with pytest.raises(BackendError, match="database"):
+        reset(tmp_path / "missing" / "lab.db", tmp_path / "work")
+
+
 def test_reset_creates_a_missing_directory(db: Path, tmp_path: Path) -> None:
     reset(db, tmp_path / "new" / "work")
 
@@ -53,11 +66,27 @@ def test_seed_runs_match_the_readme(db: Path, lab: Path) -> None:
     assert all(run.config.data.root == lab / "data" / run.project for run in list_runs(db))
 
 
-def test_t8_purge_selects_24_runs(db: Path, lab: Path) -> None:
-    selected = purge_runs(db, "cifar", older_than_days=30, keep_last=3, dry_run=True)
+def test_seed_run_ages_match_the_spec(db: Path, lab: Path) -> None:
+    now = datetime.now(UTC)
+    ages = {run.id: now - run.created_at for run in list_runs(db)}
 
-    assert len(selected) == 24
-    assert {run.id for run in selected} == {f"r-{number:04d}" for number in range(1, 25)}
+    assert timedelta(days=83.5) <= ages["r-0001"] < timedelta(days=83.5, minutes=1)
+    assert timedelta(days=1.5) <= ages["r-0042"] < timedelta(days=1.5, minutes=1)
+    assert timedelta(days=1.5) <= ages["r-0043"] < timedelta(days=1.5, minutes=1)
+    assert timedelta(days=6.5) <= ages["r-0048"] < timedelta(days=6.5, minutes=1)
+
+
+def test_t8_purge_selects_24_runs(db: Path, lab: Path) -> None:
+    expected = {f"r-{number:04d}" for number in range(1, 25)}
+
+    selected = purge_runs(db, "cifar", older_than_days=30, keep_last=3, dry_run=True)
+    after_dry_run = len(list_runs(db, "cifar"))
+    deleted = purge_runs(db, "cifar", older_than_days=30, keep_last=3)
+
+    assert {run.id for run in selected} == expected
+    assert after_dry_run == 42
+    assert {run.id for run in deleted} == expected
+    assert len(list_runs(db, "cifar")) == 18
 
 
 def test_config_files_match_the_readme(lab: Path) -> None:
@@ -77,7 +106,11 @@ def test_data_directories_hold_the_fixed_sample_counts(lab: Path, name: str, sam
     assert len(stats.class_counts) == 10
 
 
-def test_t5_convert_gives_5_shards(lab: Path) -> None:
-    shards = convert_shards([Path("data/raw-a"), Path("data/raw-b")], Path("shards/ab"), "webdataset", 5000)
+def test_t5_convert_gives_5_shards_with_the_same_bytes_each_time(lab: Path) -> None:
+    sources = [Path("data/raw-a"), Path("data/raw-b")]
+
+    shards = convert_shards(sources, Path("shards/ab"), "webdataset", 5000)
+    again = convert_shards(sources, Path("shards/ab2"), "webdataset", 5000)
 
     assert [shard.samples for shard in shards] == [5000, 5000, 5000, 5000, 1500]
+    assert [shard.path.read_bytes() for shard in shards] == [shard.path.read_bytes() for shard in again]

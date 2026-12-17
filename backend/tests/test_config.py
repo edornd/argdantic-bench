@@ -46,3 +46,10 @@ def test_printing_a_config_does_not_show_the_token() -> None:
 
     assert "s3cret" not in str(config)
     assert "s3cret" not in repr(config)
+
+
+def test_a_validation_error_does_not_show_the_token() -> None:
+    with pytest.raises(ValidationError) as error:
+        TrainConfig.model_validate({"tracker": {"token": "s3cret"}})
+
+    assert "s3cret" not in str(error.value)

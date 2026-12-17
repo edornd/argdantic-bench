@@ -4,6 +4,7 @@ import random
 import shutil
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import NamedTuple
 
 from lab_backend.config import TrainConfig
 from lab_backend.data import Sample, write_samples
@@ -30,8 +31,15 @@ optim:
   lr: 0.002
 """
 
-# directory under data/: number of files, samples per file
-_RAW_DATA = {"raw-a": (12, 1000), "raw-b": (10, 950), "cifar": (1, 500), "imagenet": (1, 500)}
+
+class RawDir(NamedTuple):
+    """A directory under `data/`: its number of `.jsonl` files and the samples in each file."""
+
+    files: int
+    samples_per_file: int
+
+
+_RAW_DATA = {"raw-a": RawDir(12, 1000), "raw-b": RawDir(10, 950), "cifar": RawDir(1, 500), "imagenet": RawDir(1, 500)}
 
 
 def reset(db: Path, workdir: Path) -> None:
@@ -48,8 +56,8 @@ def reset(db: Path, workdir: Path) -> None:
     _clear(workdir)
     (workdir / _MARKER).touch()
     _write_configs(workdir / "configs")
-    for name, (files, samples) in _RAW_DATA.items():
-        _write_raw(workdir / "data" / name, files, samples)
+    for name, raw in _RAW_DATA.items():
+        _write_raw(workdir / "data" / name, raw)
     db.unlink(missing_ok=True)
     write_runs(db, _seed_runs(workdir.resolve(), datetime.now(UTC)))
 
@@ -75,11 +83,11 @@ def _write_configs(path: Path) -> None:
     (path / "exp.yaml").write_text(_EXP_YAML)
 
 
-def _write_raw(path: Path, files: int, samples: int) -> None:
+def _write_raw(path: Path, raw: RawDir) -> None:
     path.mkdir(parents=True)
-    for number in range(files):
+    for number in range(raw.files):
         rng = random.Random(f"{path.name}/{number}")
-        write_samples(path / f"part-{number:03d}.jsonl", [_sample(rng) for _ in range(samples)])
+        write_samples(path / f"part-{number:03d}.jsonl", [_sample(rng) for _ in range(raw.samples_per_file)])
 
 
 def _sample(rng: random.Random) -> Sample:

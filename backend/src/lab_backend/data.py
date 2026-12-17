@@ -16,6 +16,7 @@ ShardFormat = Literal["parquet", "webdataset"]
 Sample = Mapping[str, object]
 
 _SUFFIXES: dict[ShardFormat, str] = {"parquet": ".parquet", "webdataset": ".tar"}
+_FORMATS: dict[str, ShardFormat] = {suffix: format for format, suffix in _SUFFIXES.items()}
 _CHANNELS = 3
 
 
@@ -67,19 +68,18 @@ def dataset_stats(sources: list[Path]) -> DatasetStats:
     A source is a file of JSON lines, or a directory whose `*.jsonl` files are read in name order.
 
     Raises:
-        BackendError: A source is missing or has no samples, or a line is not a sample.
+        BackendError: A source is missing, the sources have no samples, or a line is not a sample.
     """
     counts: Counter[str] = Counter()
     sums = [0.0] * _CHANNELS
     squares = [0.0] * _CHANNELS
-    for label, channels in _read_samples(_expand(sources)):
+    samples = _read_all(sources)
+    for label, channels in samples:
         counts[label] += 1
         for index, value in enumerate(channels):
             sums[index] += value
             squares[index] += value * value
-    total = sum(counts.values())
-    if total == 0:
-        raise BackendError("the sources have no samples")
+    total = len(samples)
     means = [value / total for value in sums]
     stds = [math.sqrt(max(square / total - mean * mean, 0.0)) for square, mean in zip(squares, means, strict=True)]
     return DatasetStats(
@@ -101,16 +101,17 @@ def convert_shards(sources: list[Path], out: Path, format: ShardFormat, shard_si
     It reads every sample before it writes, so a bad source leaves no shards.
 
     Raises:
-        BackendError: `shard_size` is less than 1, `out` is not an empty directory, or a source is not valid.
+        BackendError: `shard_size` is less than 1, `out` is a file or a directory that is not empty, a source is
+            not valid, or the sources have no samples.
     """
     if shard_size < 1:
         raise BackendError("shard_size must be at least 1")
-    if out.is_file() or (out.is_dir() and any(out.iterdir())):
+    if out.is_file():
+        raise BackendError(f"output {str(out)!r} is a file")
+    if out.is_dir() and any(out.iterdir()):
         raise BackendError(f"output {str(out)!r} exists and is not empty")
-    samples = list(_read_samples(_expand(sources)))
+    samples = _read_all(sources)
     out.mkdir(parents=True, exist_ok=True)
-    out = out.resolve()
-    shards = []
     for number, start in enumerate(range(0, len(samples), shard_size)):
         path = out / f"shard-{number:05d}{_SUFFIXES[format]}"
         records = [{"label": label, "channels": channels} for label, channels in samples[start : start + shard_size]]
@@ -118,21 +119,30 @@ def convert_shards(sources: list[Path], out: Path, format: ShardFormat, shard_si
             _write_tar(path, records, first_index=start)
         else:
             write_samples(path, records)
-        shards.append(Shard(path, format, len(records), path.stat().st_size))
-    return shards
+    return read_shards(out)
 
 
 def read_shards(out: Path) -> list[Shard]:
     """Read back the shards in `out`, in name order. A missing `out` gives an empty list."""
     shards = []
     for path in sorted(out.resolve().glob("shard-*")):
-        if path.suffix == ".tar":
+        format = _FORMATS.get(path.suffix)
+        if format == "webdataset":
             with tarfile.open(path) as tar:
-                shards.append(Shard(path, "webdataset", len(tar.getmembers()), path.stat().st_size))
-        elif path.suffix == ".parquet":
-            lines = [line for line in path.read_text().splitlines() if line]
-            shards.append(Shard(path, "parquet", len(lines), path.stat().st_size))
+                samples = len(tar.getmembers())
+        elif format == "parquet":
+            samples = len([line for line in path.read_text().splitlines() if line])
+        else:
+            continue
+        shards.append(Shard(path, format, samples, path.stat().st_size))
     return shards
+
+
+def _read_all(sources: list[Path]) -> list[tuple[str, list[float]]]:
+    samples = list(_read_samples(_expand(sources)))
+    if not samples:
+        raise BackendError("the sources have no samples")
+    return samples
 
 
 def _expand(sources: list[Path]) -> list[Path]:

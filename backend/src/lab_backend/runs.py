@@ -97,21 +97,14 @@ def launch(db: Path, config: TrainConfig) -> Run:
 
 def list_runs(db: Path, project: str | None = None) -> list[Run]:
     """Return the runs, newest first, of one project or of all projects."""
-    query = f"SELECT {_COLUMNS} FROM runs"
-    params: tuple[str, ...] = ()
-    if project is not None:
-        query += " WHERE project = ?"
-        params = (project,)
     with _connect(db) as conn:
-        rows = conn.execute(query + " ORDER BY created_at DESC, id DESC", params).fetchall()
-    return [_from_row(row) for row in rows]
+        return _select(conn, project)
 
 
 def get_run(db: Path, run_id: str) -> Run | None:
     """Return one run, or `None` if no run has this id."""
     with _connect(db) as conn:
-        row = conn.execute(f"SELECT {_COLUMNS} FROM runs WHERE id = ?", (run_id,)).fetchone()
-    return None if row is None else _from_row(row)
+        return _find(conn, run_id)
 
 
 def tag_run(db: Path, run_id: str, tag: str) -> Run:
@@ -121,9 +114,9 @@ def tag_run(db: Path, run_id: str, tag: str) -> Run:
     Raises:
         BackendError: No run has this id.
     """
-    run = _require_run(db, run_id)
-    tags = tuple(sorted({*run.tags, tag}))
     with _connect(db) as conn:
+        run = _require_run(conn, run_id)
+        tags = tuple(sorted({*run.tags, tag}))
         conn.execute("UPDATE runs SET tags = ? WHERE id = ?", (json.dumps(tags), run_id))
     return replace(run, tags=tags)
 
@@ -135,8 +128,8 @@ def delete_run(db: Path, run_id: str) -> Run:
     Raises:
         BackendError: No run has this id.
     """
-    run = _require_run(db, run_id)
     with _connect(db) as conn:
+        run = _require_run(conn, run_id)
         conn.execute("DELETE FROM runs WHERE id = ?", (run_id,))
     return run
 
@@ -154,30 +147,49 @@ def purge_runs(db: Path, project: str, older_than_days: int, keep_last: int, dry
     if older_than_days < 0 or keep_last < 0:
         raise BackendError("older_than_days and keep_last must not be negative")
     cutoff = datetime.now(UTC) - timedelta(days=older_than_days)
-    old = [run for run in list_runs(db, project) if run.created_at < cutoff]
-    selected = old[keep_last:]
-    if not dry_run:
-        with _connect(db) as conn:
+    with _connect(db) as conn:
+        selected = [run for run in _select(conn, project) if run.created_at < cutoff][keep_last:]
+        if not dry_run:
             conn.executemany("DELETE FROM runs WHERE id = ?", [(run.id,) for run in selected])
     return selected
 
 
 @contextmanager
 def _connect(db: Path, create: bool = False) -> Generator[sqlite3.Connection]:
-    """Open the database for one transaction. Without `create`, a missing database is a `BackendError`."""
+    """
+    Open the database for one write transaction, which commits at the end of the block.
+
+    The transaction takes the write lock at the start, so two processes cannot read the same state and then both
+    write. Without `create`, a missing database is a `BackendError`. A sqlite error becomes a `BackendError`.
+    """
     if not create and not db.exists():
         raise BackendError(f"no database at {str(db)!r}; reset the backend first")
-    conn = sqlite3.connect(db)
     try:
-        with conn:
-            conn.execute(_SCHEMA)
-            yield conn
-    finally:
-        conn.close()
+        conn = sqlite3.connect(db, timeout=10)
+        try:
+            with conn:
+                conn.execute("BEGIN IMMEDIATE")
+                conn.execute(_SCHEMA)
+                yield conn
+        finally:
+            conn.close()
+    except sqlite3.Error as error:
+        raise BackendError(f"database {str(db)!r}: {error}") from error
 
 
-def _require_run(db: Path, run_id: str) -> Run:
-    run = get_run(db, run_id)
+def _select(conn: sqlite3.Connection, project: str | None) -> list[Run]:
+    where, params = ("", ()) if project is None else (" WHERE project = ?", (project,))
+    rows = conn.execute(f"SELECT {_COLUMNS} FROM runs{where} ORDER BY created_at DESC, id DESC", params)
+    return [_from_row(row) for row in rows]
+
+
+def _find(conn: sqlite3.Connection, run_id: str) -> Run | None:
+    row = conn.execute(f"SELECT {_COLUMNS} FROM runs WHERE id = ?", (run_id,)).fetchone()
+    return None if row is None else _from_row(row)
+
+
+def _require_run(conn: sqlite3.Connection, run_id: str) -> Run:
+    run = _find(conn, run_id)
     if run is None:
         raise BackendError(f"no run with id {run_id!r}")
     return run

@@ -126,3 +126,22 @@ def test_convert_writes_nothing_when_a_source_has_a_bad_line(raw: Path, workdir:
         convert_shards([raw], workdir / "shards", "parquet", shard_size=2)
 
     assert not (workdir / "shards").exists()
+
+
+def test_convert_rejects_a_file_as_output(raw: Path) -> None:
+    with pytest.raises(BackendError, match="is a file"):
+        convert_shards([raw], raw / "part-000.jsonl", "parquet", shard_size=2)
+
+
+def test_convert_rejects_a_missing_source(workdir: Path) -> None:
+    with pytest.raises(BackendError, match="does not exist"):
+        convert_shards([workdir / "missing"], workdir / "shards", "parquet", shard_size=2)
+
+
+def test_convert_rejects_sources_without_samples(workdir: Path) -> None:
+    write_samples(workdir / "empty.jsonl", [])
+
+    with pytest.raises(BackendError, match="no samples"):
+        convert_shards([workdir / "empty.jsonl"], workdir / "shards", "parquet", shard_size=2)
+
+    assert not (workdir / "shards").exists()

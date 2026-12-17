@@ -7,9 +7,13 @@ from pydantic import BaseModel, ConfigDict, SecretStr
 
 
 class Section(BaseModel):
-    """The base of the config models: frozen, and unknown keys are an error."""
+    """
+    The base of the config models: frozen, and unknown keys are an error.
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    Errors do not repeat the input, because the input holds the tracker token.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
 
 
 class DataConfig(Section):
