@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from lab_argdantic.cli import LaunchConfig, lab
-from lab_backend import TrainConfig, get_run, list_runs, reset
+from lab_backend import TrainConfig, get_run, list_runs, purge_runs, read_shards, reset
 
 TOKEN = "tracker-s3cret"
 
@@ -117,3 +117,52 @@ def test_a_backend_error_exits_1(call: Call) -> None:
     assert code == 1
     assert result["code"] == "BACKEND_ERROR"
     assert "r-9999" in result["message"]
+
+
+def test_stats_counts_the_samples_of_a_directory(call: Call, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LAB_DB")  # the data commands do not use the database
+
+    code, result, _ = call("data", "stats", "data/raw-a")
+
+    assert code == 0
+    assert result["samples"] == 12 * 1000
+    assert sum(result["class_counts"].values()) == result["samples"]
+    assert len(result["channel_mean"]) == len(result["channel_std"]) == 3
+
+
+def test_convert_writes_the_shards_it_lists(call: Call, workdir: Path) -> None:
+    code, result, _ = call(
+        "data", "shards", "convert", "data/raw-a", "data/raw-b", "--out", "shards/ab",
+        "--format", "webdataset", "--shard-size", "5000",
+    )  # fmt: skip
+
+    assert code == 0
+    shards = read_shards(workdir / "shards" / "ab")
+    assert [(row["path"], row["samples"], row["size_bytes"]) for row in result] == [
+        (str(shard.path), shard.samples, shard.size_bytes) for shard in shards
+    ]
+    assert {row["format"] for row in result} == {"webdataset"}
+    assert [shard.samples for shard in shards] == [5000, 5000, 5000, 5000, 1500]
+
+
+def test_delete_removes_only_that_run(call: Call, db: Path) -> None:
+    others = [run for run in list_runs(db) if run.id != "r-0042"]
+
+    code, result, _ = call("admin", "runs", "delete", "r-0042")
+
+    assert code == 0
+    assert result["id"] == "r-0042"
+    assert list_runs(db) == others
+
+
+def test_purge_deletes_the_runs_a_dry_run_names(call: Call, db: Path) -> None:
+    selected = [run.id for run in purge_runs(db, "cifar", 30, 3, dry_run=True)]
+    kept = [run for run in list_runs(db) if run.id not in selected]
+
+    code, result, _ = call(
+        "admin", "runs", "purge", "--project", "cifar", "--older-than-days", "30", "--keep-last", "3"
+    )
+
+    assert code == 0
+    assert selected and [row["id"] for row in result] == selected
+    assert list_runs(db) == kept
