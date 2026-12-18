@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from lab_backend import TrainConfig
 
@@ -53,3 +53,16 @@ def test_a_validation_error_does_not_show_the_token() -> None:
         TrainConfig.model_validate({"tracker": {"token": "s3cret"}})
 
     assert "s3cret" not in str(error.value)
+
+
+def test_every_setting_has_a_description() -> None:
+    def leaves(model: type[BaseModel]) -> list[str]:
+        names = []
+        for name, field in model.model_fields.items():
+            if isinstance(field.annotation, type) and issubclass(field.annotation, BaseModel):
+                names += leaves(field.annotation)
+            elif not field.description:
+                names.append(f"{model.__name__}.{name}")
+        return names
+
+    assert leaves(TrainConfig) == []

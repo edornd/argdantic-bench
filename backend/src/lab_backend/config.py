@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 
 class Section(BaseModel):
@@ -19,57 +19,57 @@ class Section(BaseModel):
 class DataConfig(Section):
     """Where the data is and how to load it."""
 
-    root: Path
-    batch_size: int = 64
-    num_workers: int = 4
-    augment: bool = True
+    root: Path = Field(description="directory of the training data")
+    batch_size: int = Field(64, description="samples per batch")
+    num_workers: int = Field(4, description="data loader worker processes")
+    augment: bool = Field(True, description="apply data augmentation")
 
 
 class ModelConfig(Section):
     """The network to train."""
 
-    arch: Literal["vit-s", "vit-b", "resnet50"] = "vit-s"
-    pretrained: bool = True
-    dropout: float = 0.0
-    drop_path: float = 0.1
+    arch: Literal["vit-s", "vit-b", "resnet50"] = Field("vit-s", description="network architecture")
+    pretrained: bool = Field(True, description="start from pretrained weights")
+    dropout: float = Field(0.0, description="dropout rate")
+    drop_path: float = Field(0.1, description="stochastic depth (drop path) rate")
 
 
 class OptimConfig(Section):
     """The optimizer."""
 
-    name: Literal["adamw", "sgd"] = "adamw"
-    lr: float = 0.0003
-    weight_decay: float = 0.01
-    momentum: float = 0.9
+    name: Literal["adamw", "sgd"] = Field("adamw", description="optimizer")
+    lr: float = Field(0.0003, description="learning rate")
+    weight_decay: float = Field(0.01, description="weight decay")
+    momentum: float = Field(0.9, description="SGD momentum")
 
 
 class ScheduleConfig(Section):
     """The length of the run and the learning-rate schedule."""
 
-    epochs: int = 100
-    warmup_epochs: int = 5
-    scheduler: Literal["cosine", "step", "constant"] = "cosine"
+    epochs: int = Field(100, description="training epochs")
+    warmup_epochs: int = Field(5, description="learning-rate warmup epochs")
+    scheduler: Literal["cosine", "step", "constant"] = Field("cosine", description="learning-rate schedule")
 
 
 class TrainerConfig(Section):
     """The hardware and the numeric settings."""
 
-    gpus: int = 1
-    seed: int = 0
-    precision: Literal["bf16-mixed", "16-mixed", "32-true"] = "32-true"
-    grad_clip: float = 1.0
+    gpus: int = Field(1, description="number of GPUs")
+    seed: int = Field(0, description="random seed")
+    precision: Literal["bf16-mixed", "16-mixed", "32-true"] = Field("32-true", description="numeric precision")
+    grad_clip: float = Field(1.0, description="gradient clipping norm")
 
 
 class TrackerConfig(Section):
     """The experiment tracker. Each variant reads the token from `LAB_TRACKER_TOKEN`."""
 
-    token: SecretStr
+    token: SecretStr = Field(description="experiment tracker token")
 
 
 class TrainConfig(Section):
     """The 21 settings of `lab train launch`."""
 
-    project: str = "default"
+    project: str = Field("default", description="project of the run")
     data: DataConfig
     model: ModelConfig = ModelConfig()
     optim: OptimConfig = OptimConfig()

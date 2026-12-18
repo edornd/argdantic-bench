@@ -8,16 +8,18 @@ requires-python = ">=3.11"
 package = false
 
 [tool.uv.workspace]
-members = ["backend", "calls"]
+members = ["backend", "calls", "variants/argdantic"]
 
 [tool.uv.sources]
 lab-backend = { workspace = true }
 lab-calls = { workspace = true }
+lab-argdantic = { workspace = true }
 
 [dependency-groups]
 dev = [
     "lab-backend",
     "lab-calls",
+    "lab-argdantic",
     "pre-commit>=4",
     "pytest>=8",
     "pyyaml>=6",
@@ -33,12 +35,12 @@ target-version = "py311"
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "D213"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["lab_backend", "lab_calls"]
+known-first-party = ["lab_argdantic", "lab_backend", "lab_calls"]
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "calls/tests"]
+testpaths = ["backend/tests", "calls/tests", "variants/argdantic/tests"]
 addopts = ["--import-mode=importlib"]
 
 [tool.ty.src]
-# The toy apps import typer, pydantic-settings and argdantic, which only the capture venvs have.
-exclude = ["calls/capture/*_app.py"]
+# The Typer toy app imports typer, which only its capture venv has.
+exclude = ["calls/capture/typer_app.py"]

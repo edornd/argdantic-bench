@@ -48,6 +48,37 @@ class Run:
     config: TrainConfig
 
 
+@dataclass(frozen=True)
+class RunSummary:
+    """
+    The short form of a run, for a list of runs. It leaves out the settings.
+
+    Attributes:
+        id: The run id, such as `r-0042`.
+        project: The project of the run.
+        age_days: The whole days since the start of the run.
+        val_loss: The validation loss, or `None` for a run without a result.
+        tags: The tags, sorted.
+    """
+
+    id: str
+    project: str
+    age_days: int
+    val_loss: float | None
+    tags: tuple[str, ...]
+
+
+def summarize(run: Run, now: datetime) -> RunSummary:
+    """Return the short form of a run. A list of runs uses one `now` for all of them."""
+    return RunSummary(
+        id=run.id,
+        project=run.project,
+        age_days=(now - run.created_at).days,
+        val_loss=run.val_loss,
+        tags=run.tags,
+    )
+
+
 def db_from_env() -> Path:
     """
     Return the database path from the env var `LAB_DB`.
