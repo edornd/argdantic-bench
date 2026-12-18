@@ -42,5 +42,5 @@ testpaths = ["backend/tests", "calls/tests", "variants/argdantic/tests"]
 addopts = ["--import-mode=importlib"]
 
 [tool.ty.src]
-# The toy apps import typer, pydantic-settings and argdantic, which only the capture venvs have.
-exclude = ["calls/capture/*_app.py"]
+# The Typer toy app imports typer, which only its capture venv has.
+exclude = ["calls/capture/typer_app.py"]

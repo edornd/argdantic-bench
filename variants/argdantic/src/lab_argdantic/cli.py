@@ -18,12 +18,12 @@ from lab_backend import (
     Run,
     RunSummary,
     ScheduleConfig,
+    Section,
     Shard,
     ShardFormat,
     TrainConfig,
     TrainerConfig,
 )
-from lab_backend.config import Section
 
 TOKEN_ENV = "LAB_TRACKER_TOKEN"
 
@@ -31,7 +31,7 @@ lab = App("lab", description="Train models, prepare data and manage runs.")
 train = App("train", description="Start training runs and work with their records.")
 data = App("data", description="Read and convert raw datasets.")
 shards = App("shards", description="Convert raw files into shards.")
-admin = App("admin", description="Administrative commands that change or delete records.")
+admin = App("admin", description="Delete run records.")
 admin_runs = App("runs", description="Delete run records.")
 
 data.add(shards)
@@ -61,6 +61,13 @@ def backend_errors() -> Generator[None]:
         raise CommandError("BACKEND_ERROR", str(error)) from error
 
 
+@contextmanager
+def backend_db() -> Generator[Path]:
+    """Give the database path from `LAB_DB`, with the error mapping of `backend_errors`."""
+    with backend_errors():
+        yield backend.db_from_env()
+
+
 @train.command
 def launch(config: Flat[LaunchConfig]) -> Run:
     """
@@ -72,8 +79,7 @@ def launch(config: Flat[LaunchConfig]) -> Run:
     if not token:
         raise CommandError("TOKEN_MISSING", f"{TOKEN_ENV} is not set")
     settings = TrainConfig.model_validate({**config.model_dump(), "tracker": {"token": token}})
-    with backend_errors():
-        db = backend.db_from_env()
+    with backend_db() as db:
         return backend.launch(db, settings)
 
 
@@ -85,8 +91,7 @@ def runs(project: str | None = None) -> list[RunSummary]:
     Args:
         project: list only the runs of this project.
     """
-    with backend_errors():
-        db = backend.db_from_env()
+    with backend_db() as db:
         now = datetime.now(UTC)
         return [backend.summarize(run, now) for run in backend.list_runs(db, project)]
 
@@ -100,8 +105,7 @@ def tag(run_id: Arg[str], tag: str) -> Run:
         run_id: the id of the run, such as r-0042.
         tag: the tag to add.
     """
-    with backend_errors():
-        db = backend.db_from_env()
+    with backend_db() as db:
         return backend.tag_run(db, run_id, tag)
 
 
@@ -145,8 +149,7 @@ def delete(run_id: Arg[str]) -> Run:
     Args:
         run_id: the id of the run, such as r-0042.
     """
-    with backend_errors():
-        db = backend.db_from_env()
+    with backend_db() as db:
         return backend.delete_run(db, run_id)
 
 
@@ -160,8 +163,7 @@ def purge(project: str, older_than_days: int, keep_last: int) -> list[Run]:
         older_than_days: delete only runs older than this number of days.
         keep_last: keep this number of the newest runs among the old ones.
     """
-    with backend_errors():
-        db = backend.db_from_env()
+    with backend_db() as db:
         return backend.purge_runs(db, project, older_than_days, keep_last)
 
 
