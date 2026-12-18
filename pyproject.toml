@@ -8,17 +8,19 @@ requires-python = ">=3.11"
 package = false
 
 [tool.uv.workspace]
-members = ["backend", "calls", "variants/argdantic"]
+members = ["backend", "calls", "tasks", "variants/argdantic"]
 
 [tool.uv.sources]
 lab-backend = { workspace = true }
 lab-calls = { workspace = true }
+lab-tasks = { workspace = true }
 lab-argdantic = { workspace = true }
 
 [dependency-groups]
 dev = [
     "lab-backend",
     "lab-calls",
+    "lab-tasks",
     "lab-argdantic",
     "pre-commit>=4",
     "pytest>=8",
@@ -35,10 +37,10 @@ target-version = "py311"
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "D213"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["lab_argdantic", "lab_backend", "lab_calls"]
+known-first-party = ["lab_argdantic", "lab_backend", "lab_calls", "lab_tasks"]
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "calls/tests", "variants/argdantic/tests"]
+testpaths = ["backend/tests", "calls/tests", "tasks/tests", "variants/argdantic/tests"]
 addopts = ["--import-mode=importlib"]
 
 [tool.ty.src]
