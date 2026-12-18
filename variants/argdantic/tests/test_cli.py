@@ -58,7 +58,7 @@ def test_the_script_is_installed(workdir: Path) -> None:
     assert len(json.loads(result.stdout)) == 48
 
 
-def test_the_package_imports_only_argdantic_and_the_backend() -> None:
+def test_the_package_imports_only_argdantic_pydantic_and_the_backend() -> None:
     package = Path(lab_argdantic.__file__).parent
     roots = set()
     for path in package.glob("*.py"):
@@ -71,6 +71,7 @@ def test_the_package_imports_only_argdantic_and_the_backend() -> None:
     assert {name for name in roots if name.split(".")[0] not in sys.stdlib_module_names} == {
         "argdantic",
         "lab_backend",
+        "pydantic",
     }
 
 
@@ -79,6 +80,7 @@ def test_launch_config_has_the_train_settings_without_the_tracker() -> None:
     for name, field in LaunchConfig.model_fields.items():
         assert field.annotation == TrainConfig.model_fields[name].annotation
         assert field.default == TrainConfig.model_fields[name].default
+        assert field.description == TrainConfig.model_fields[name].description
 
 
 def test_launch_writes_one_run_with_the_flag_values(call: Call, db: Path, workdir: Path) -> None:

@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from argdantic import App, Arg, CommandError, Flat
+from pydantic import Field
 
 import lab_backend as backend
 from lab_backend import (
@@ -44,7 +45,7 @@ lab.add(admin)
 class LaunchConfig(Section):
     """The settings of `train launch`: those of `TrainConfig` without `tracker`, which comes from the environment."""
 
-    project: str = "default"
+    project: str = Field("default", description="project of the run")
     data: DataConfig
     model: ModelConfig = ModelConfig()
     optim: OptimConfig = OptimConfig()
@@ -70,11 +71,7 @@ def backend_db() -> Generator[Path]:
 
 @train.command
 def launch(config: Flat[LaunchConfig]) -> Run:
-    """
-    Start a training run and write its run record.
-
-    The tracker token comes from the environment variable LAB_TRACKER_TOKEN.
-    """
+    """Start a training run and write its run record. The tracker token comes from the env var LAB_TRACKER_TOKEN."""
     token = os.environ.get(TOKEN_ENV)
     if not token:
         raise CommandError("TOKEN_MISSING", f"{TOKEN_ENV} is not set")
