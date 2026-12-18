@@ -52,7 +52,7 @@ def test_launch_check_names_a_setting_the_task_does_not_name(
     assert failures == ["trainer.gpus is 4, expected 1"]
 
 
-def test_launch_check_resolves_a_relative_path_against_the_workdir(
+def test_launch_check_compares_paths_after_resolving_them(
     state: Callable[[], State], start_run: Callable[..., Run], workdir: Path
 ) -> None:
     start_run(data={"root": workdir / "data" / "imagenet"}, optim={"lr": 0.001})
