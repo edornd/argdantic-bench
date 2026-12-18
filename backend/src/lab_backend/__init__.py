@@ -12,7 +12,18 @@ from lab_backend.config import (
 from lab_backend.data import DatasetStats, Shard, ShardFormat, convert_shards, dataset_stats, read_shards
 from lab_backend.errors import BackendError
 from lab_backend.fixtures import reset
-from lab_backend.runs import Run, db_from_env, delete_run, get_run, launch, list_runs, purge_runs, tag_run
+from lab_backend.runs import (
+    Run,
+    RunSummary,
+    db_from_env,
+    delete_run,
+    get_run,
+    launch,
+    list_runs,
+    purge_runs,
+    summarize,
+    tag_run,
+)
 
 __all__ = [
     "BackendError",
@@ -21,6 +32,7 @@ __all__ = [
     "ModelConfig",
     "OptimConfig",
     "Run",
+    "RunSummary",
     "ScheduleConfig",
     "Shard",
     "ShardFormat",
@@ -37,5 +49,6 @@ __all__ = [
     "purge_runs",
     "read_shards",
     "reset",
+    "summarize",
     "tag_run",
 ]

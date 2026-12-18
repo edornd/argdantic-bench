@@ -7,6 +7,7 @@ import pytest
 from lab_backend import (
     BackendError,
     Run,
+    RunSummary,
     TrainConfig,
     db_from_env,
     delete_run,
@@ -14,6 +15,7 @@ from lab_backend import (
     launch,
     list_runs,
     purge_runs,
+    summarize,
     tag_run,
 )
 from lab_backend.runs import write_runs
@@ -169,3 +171,10 @@ def test_purge_rejects_negative_numbers(db: Path, days: int, keep: int) -> None:
 
     with pytest.raises(BackendError, match="negative"):
         purge_runs(db, "cifar", older_than_days=days, keep_last=keep)
+
+
+def test_summarize_counts_whole_days_and_copies_the_rest() -> None:
+    run = _run(7, age_days=3.5, tags=("a", "b"))
+    now = run.created_at + timedelta(days=3.5)
+
+    assert summarize(run, now) == RunSummary(id="r-0007", project="cifar", age_days=3, val_loss=1 / 7, tags=("a", "b"))
