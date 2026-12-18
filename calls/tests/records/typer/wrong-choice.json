@@ -1,0 +1,26 @@
+{
+  "record": {
+    "run_id": "wrong-choice",
+    "variant": "typer",
+    "argv": [
+      "run",
+      "--name",
+      "x",
+      "--mode",
+      "c"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "Usage: typer_app.py run [OPTIONS]\nTry 'typer_app.py run --help' for help.\n╭─ Error ──────────────────────────────────────────────────────────────────────╮\n│ Invalid value for '--mode': Value error, 'c' is not one of 'a', 'b'.         │\n╰──────────────────────────────────────────────────────────────────────────────╯\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "wrong type"
+    ]
+  }
+}

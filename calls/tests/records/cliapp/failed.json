@@ -1,0 +1,20 @@
+{
+  "record": {
+    "run_id": "failed",
+    "variant": "cliapp",
+    "argv": [
+      "other"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"<capture>/cliapp_app.py\", line 41, in <module>\n    CliApp.run(Toy)\n  File \"<venv>/lib/python3.11/site-packages/pydantic_settings/main.py\", line 972, in run\n    data_model = CliApp._run_cli_cmd(command, cli_cmd_method_name, is_required=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.11/site-packages/pydantic_settings/main.py\", line 865, in _run_cli_cmd\n    command(model)\n  File \"<capture>/cliapp_app.py\", line 37, in cli_cmd\n    CliApp.run_subcommand(self)\n  File \"<venv>/lib/python3.11/site-packages/pydantic_settings/main.py\", line 1034, in run_subcommand\n    data_model = CliApp._run_cli_cmd(subcommand, cli_cmd_method_name, is_required=True)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.11/site-packages/pydantic_settings/main.py\", line 865, in _run_cli_cmd\n    command(model)\n  File \"<capture>/cliapp_app.py\", line 26, in cli_cmd\n    raise RuntimeError(\"the toy failed\")\nRuntimeError: the toy failed\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "failed",
+    "categories": []
+  }
+}

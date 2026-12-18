@@ -1,0 +1,24 @@
+{
+  "record": {
+    "run_id": "wrong-subcommand",
+    "variant": "argdantic",
+    "argv": [
+      "walk",
+      "--name",
+      "x"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "Error (COMMAND_NOT_FOUND): unknown command 'walk' in 'toy'\n  command: unknown command walk (got \"walk\", from positional)\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "wrong subcommand"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "record": {
+    "run_id": "wrong-type-json",
+    "variant": "argdantic",
+    "argv": [
+      "--json",
+      "run",
+      "--name",
+      "x",
+      "--count",
+      "many"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "{\"code\": \"VALIDATION_ERROR\", \"message\": \"invalid input\", \"retryable\": false, \"field_errors\": [{\"path\": \"count\", \"code\": \"int_parsing\", \"message\": \"Input should be a valid integer, unable to parse string as an integer\", \"received\": \"many\", \"source\": \"flag\"}]}\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "wrong type"
+    ]
+  }
+}

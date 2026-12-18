@@ -1,0 +1,24 @@
+{
+  "record": {
+    "run_id": "valid",
+    "variant": "argdantic",
+    "argv": [
+      "run",
+      "--name",
+      "x",
+      "--count",
+      "2"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 0,
+    "stdout": "x 2 a\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "valid",
+    "categories": []
+  }
+}

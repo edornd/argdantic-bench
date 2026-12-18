@@ -1,0 +1,24 @@
+{
+  "record": {
+    "run_id": "missing-value-json",
+    "variant": "argdantic",
+    "argv": [
+      "--json",
+      "run",
+      "--name"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "{\"code\": \"VALIDATION_ERROR\", \"message\": \"--name needs a value\", \"retryable\": false, \"field_errors\": [{\"path\": \"name\", \"code\": \"missing_value\", \"message\": \"a value is required\", \"received\": \"--name\", \"source\": \"flag\"}]}\n",
+    "stderr": "",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "missing required value"
+    ]
+  }
+}

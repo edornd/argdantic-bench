@@ -1,0 +1,25 @@
+{
+  "record": {
+    "run_id": "misplaced-global-flag",
+    "variant": "argdantic",
+    "argv": [
+      "run",
+      "--name",
+      "x",
+      "--json"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "Error (VALIDATION_ERROR): invalid input\n  json: unknown flag --json (got \"--json\", from flag)\nHint: put --json before the command\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "hallucinated flag"
+    ]
+  }
+}

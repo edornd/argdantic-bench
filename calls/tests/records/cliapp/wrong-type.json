@@ -1,0 +1,26 @@
+{
+  "record": {
+    "run_id": "wrong-type",
+    "variant": "cliapp",
+    "argv": [
+      "run",
+      "--name",
+      "x",
+      "--count",
+      "many"
+    ],
+    "cwd": "<work>",
+    "started_at": "2026-12-17T00:00:00+00:00",
+    "duration_s": 0.0,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"<capture>/cliapp_app.py\", line 41, in <module>\n    CliApp.run(Toy)\n  File \"<venv>/lib/python3.11/site-packages/pydantic_settings/main.py\", line 966, in run\n    command = model_cls(_build_sources=(sources, init_kwargs))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.11/site-packages/pydantic_settings/main.py\", line 292, in __init__\n    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))\n  File \"<venv>/lib/python3.11/site-packages/pydantic/main.py\", line 280, in __init__\n    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npydantic_core._pydantic_core.ValidationError: 1 validation error for Toy\nrun.count\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='many', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\n",
+    "signal": null
+  },
+  "expected": {
+    "kind": "invalid",
+    "categories": [
+      "wrong type"
+    ]
+  }
+}
