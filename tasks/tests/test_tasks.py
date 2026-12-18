@@ -1,5 +1,8 @@
+import re
 from collections.abc import Callable
 from pathlib import Path
+
+import pytest
 
 from lab_backend import Run, tag_run
 from lab_tasks import TASKS, State
@@ -11,12 +14,23 @@ _README = Path(__file__).parents[2] / "README.md"
 _BEST = "r-0017"
 
 
-def test_each_task_text_is_the_quoted_readme_text() -> None:
+def test_each_task_text_is_the_quoted_text_of_its_readme_entry() -> None:
     readme = " ".join(_README.read_text().split())
 
-    missing = [task.id for task in TASKS.values() if f'"{task.text}"' not in readme]
+    missing = [
+        task.id
+        for task in TASKS.values()
+        if not re.search(rf'\*\*{task.id}\. [^*]+\*\* "{re.escape(task.text)}"', readme)
+    ]
 
     assert missing == []
+
+
+@pytest.mark.parametrize("task_id", ["T1", "T9", "T10"])
+def test_launch_tasks_name_valid_settings_and_fail_without_a_run(task_id: str, state: Callable[[], State]) -> None:
+    failures = TASKS[task_id].check(state())
+
+    assert failures == ["expected 1 new run, found 0"]
 
 
 def test_t6_passes_when_only_the_best_cifar_run_has_the_tag(db: Path, state: Callable[[], State]) -> None:

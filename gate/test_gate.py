@@ -102,7 +102,7 @@ def _field_error(call: Call, code: str) -> dict[str, Any]:
     return error
 
 
-def test_t1_nested_settings(lab: Lab) -> None:
+def test_t1_passes_with_dotted_flags_in_one_call(lab: Lab) -> None:
     call = lab(
         "train",
         "launch",
@@ -122,17 +122,18 @@ def test_t1_nested_settings(lab: Lab) -> None:
     assert TASKS["T1"].check(lab.state()) == []
 
 
-def test_t6_read_results(lab: Lab) -> None:
+def test_t6_passes_by_tagging_the_lowest_loss_run_from_the_json_list(lab: Lab) -> None:
     listed = lab.json("train", "runs", "--project", "cifar")
+    assert listed.exit_code == 0, listed.stderr
     best = min((run for run in listed.data if run["val_loss"] is not None), key=lambda run: run["val_loss"])
     tagged = lab("train", "tag", best["id"], "--tag", "best")
 
-    assert (listed.exit_code, tagged.exit_code) == (0, 0), tagged.stderr
+    assert tagged.exit_code == 0, tagged.stderr
     assert lab.outcomes() == [_VALID, _VALID]
     assert TASKS["T6"].check(lab.state()) == []
 
 
-def test_t9_likely_wrong_flag(lab: Lab) -> None:
+def test_t9_recovers_from_lr_with_the_flag_from_allowed(lab: Lab) -> None:
     task = ("train", "launch", "--data.root", "data/cifar", "--model.arch", "resnet50")
     rejected = lab.json(*task, "--lr", "0.001")
     allowed = _field_error(rejected, "unknown_flag")["allowed"]
@@ -146,7 +147,7 @@ def test_t9_likely_wrong_flag(lab: Lab) -> None:
     assert TASKS["T9"].check(lab.state()) == []
 
 
-def test_t10_value_that_cannot_be_guessed(lab: Lab) -> None:
+def test_t10_recovers_from_bf16_with_the_value_from_allowed(lab: Lab) -> None:
     task = ("train", "launch", "--data.root", "data/cifar", "--trainer.precision")
     rejected = lab.json(*task, "bf16")
     allowed = _field_error(rejected, "literal_error")["allowed"]

@@ -3,12 +3,13 @@
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
-from pydantic import BaseModel
+from pydantic import ValidationError
 
 from lab_backend import Run, TrainConfig
 
-_SECRET = "tracker"
+_TRACKER = "tracker"
 
 
 @dataclass(frozen=True)
@@ -39,21 +40,17 @@ def check_launch(state: State, settings: Mapping[str, object]) -> list[str]:
 
     Args:
         state: The state at the end of the task.
-        settings: Dotted setting names, such as `optim.lr`, with their expected values. A relative path is resolved
-            against `state.workdir`.
+        settings: Dotted setting names, such as `optim.lr`, with their expected values. They must include the
+            required settings. A relative path is resolved against `state.workdir`.
 
     Raises:
-        ValueError: A key of `settings` is not a setting of `train launch`.
+        ValueError: `settings` has a key that is not a setting of `train launch`, or misses a required setting.
     """
-    defaults = dict(_defaults(TrainConfig))
-    unknown = sorted(set(settings) - set(defaults))
-    if unknown:
-        raise ValueError(f"not a setting of train launch: {', '.join(unknown)}")
+    expected = _expected(settings, state.workdir)
     new = state.new_runs
     if len(new) != 1:
         return [f"expected 1 new run, found {len(new)}"]
-    actual = dict(_flatten(new[0].config.model_dump(exclude={_SECRET})))
-    expected = defaults | {key: _resolve(value, state.workdir) for key, value in settings.items()}
+    actual = dict(_flatten(new[0].config.model_dump(exclude={_TRACKER})))
     return [
         f"{key} is {actual[key]!r}, expected {expected[key]!r}"
         for key in sorted(expected)
@@ -61,15 +58,23 @@ def check_launch(state: State, settings: Mapping[str, object]) -> list[str]:
     ]
 
 
-def _defaults(model: type[BaseModel], prefix: str = "") -> Iterator[tuple[str, object]]:
-    """Each setting of `model` with its default, or None for a required one. The tracker section is left out."""
-    for name, field in model.model_fields.items():
-        if name == _SECRET:
-            continue
-        if isinstance(field.annotation, type) and issubclass(field.annotation, BaseModel):
-            yield from _defaults(field.annotation, f"{prefix}{name}.")
-        else:
-            yield f"{prefix}{name}", None if field.is_required() else field.get_default(call_default_factory=True)
+def _expected(settings: Mapping[str, object], workdir: Path) -> dict[str, object]:
+    """The settings of a launch with `settings`: the backend fills in the defaults, so they never drift from it."""
+    tracker = sorted(key for key in settings if key.split(".")[0] == _TRACKER)
+    if tracker:
+        raise ValueError(f"not a setting of train launch: {', '.join(tracker)}")
+    nested: dict[str, Any] = {_TRACKER: {"token": "unchecked"}}
+    for key, value in settings.items():
+        *sections, name = key.split(".")
+        section = nested
+        for part in sections:
+            section = section.setdefault(part, {})
+        section[name] = (workdir / value).resolve() if isinstance(value, Path) else value
+    try:
+        config = TrainConfig.model_validate(nested)
+    except ValidationError as error:
+        raise ValueError(f"not valid settings of train launch: {error}") from error
+    return dict(_flatten(config.model_dump(exclude={_TRACKER})))
 
 
 def _flatten(values: Mapping[str, object], prefix: str = "") -> Iterator[tuple[str, object]]:
@@ -78,7 +83,3 @@ def _flatten(values: Mapping[str, object], prefix: str = "") -> Iterator[tuple[s
             yield from _flatten(value, f"{prefix}{name}.")
         else:
             yield f"{prefix}{name}", value
-
-
-def _resolve(value: object, workdir: Path) -> object:
-    return (workdir / value).resolve() if isinstance(value, Path) else value

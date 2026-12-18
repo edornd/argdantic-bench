@@ -73,3 +73,8 @@ def test_launch_check_rejects_a_key_that_is_not_a_setting(state: Callable[[], St
 def test_launch_check_does_not_take_the_tracker_token(state: Callable[[], State]) -> None:
     with pytest.raises(ValueError, match=r"tracker\.token"):
         check_launch(state(), {"tracker.token": "t"})
+
+
+def test_launch_check_rejects_settings_without_a_required_setting(state: Callable[[], State]) -> None:
+    with pytest.raises(ValueError, match=r"\ndata\n"):
+        check_launch(state(), {"optim.lr": 0.001})
