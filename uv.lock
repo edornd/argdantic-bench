@@ -8,6 +8,7 @@ members = [
     "lab-argdantic",
     "lab-backend",
     "lab-calls",
+    "lab-tasks",
 ]
 
 [[package]]
@@ -37,6 +38,7 @@ dev = [
     { name = "lab-argdantic" },
     { name = "lab-backend" },
     { name = "lab-calls" },
+    { name = "lab-tasks" },
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "pyyaml" },
@@ -51,6 +53,7 @@ dev = [
     { name = "lab-argdantic", editable = "variants/argdantic" },
     { name = "lab-backend", editable = "backend" },
     { name = "lab-calls", editable = "calls" },
+    { name = "lab-tasks", editable = "tasks" },
     { name = "pre-commit", specifier = ">=4" },
     { name = "pytest", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },
@@ -142,6 +145,21 @@ requires-dist = [{ name = "pydantic", specifier = ">=2" }]
 name = "lab-calls"
 version = "0.0.0"
 source = { editable = "calls" }
+
+[[package]]
+name = "lab-tasks"
+version = "0.0.0"
+source = { editable = "tasks" }
+dependencies = [
+    { name = "lab-backend" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "lab-backend", editable = "backend" },
+    { name = "pydantic", specifier = ">=2" },
+]
 
 [[package]]
 name = "nodeenv"
